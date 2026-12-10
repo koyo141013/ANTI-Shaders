@@ -13,20 +13,37 @@ uniform float frameTimeCounter;
 uniform int isEyeInWater;
 varying vec2 texcoord;
 #include "/lib/atmosphere.glsl"
+#include "/lib/water-detail.glsl"
+#include "/lib/ocean.glsl"
+uniform ivec2 eyeBrightnessSmooth;
 const int RGBA16F = 34842;
 const int colortex0Format = RGBA16F;
 const int colortex2Format = RGBA16F;
 const int colortex3Format = RGBA16F;
-/* DRAWBUFFERS:3 */
+const int colortex5Format = RGBA16F;
+/* DRAWBUFFERS:35 */
 vec3 viewPosition(vec2 uv,float d){vec4 p=gbufferProjectionInverse*vec4(uv*2.0-1.0,d*2.0-1.0,1.0);return p.xyz/p.w;}
 float shadowFog(vec3 pos){
     vec4 s=shadowProjection*shadowModelView*vec4(pos,1.0);vec3 uv=s.xyz/s.w*0.5+0.5;
     if(any(lessThan(uv,vec3(0.002)))||any(greaterThan(uv,vec3(0.998))))return 0.6;
     return step(uv.z-0.0003,texture2D(shadowtex0,uv.xy).r);
 }
+#include "/lib/underwater-volume.glsl"
 void main(){
+    if(isEyeInWater==1){
+        float d=texture2D(depthtex0,texcoord).r;
+        vec3 view=viewPosition(texcoord,d);
+        vec3 ray=normalize(mat3(gbufferModelViewInverse)*view);
+        vec3 sun=normalize(mat3(gbufferModelViewInverse)*sunPosition);
+        vec3 scatter,transmission;
+        integrateWater(ray,d>0.999999?96.0:length(view),sun,clamp(float(eyeBrightnessSmooth.y)/240.0,0.0,1.0),frameTimeCounter,scatter,transmission);
+        gl_FragData[0]=vec4(scatter,dot(transmission,vec3(0.333333)));
+        gl_FragData[1]=vec4(transmission,1.0);
+        return;
+    }
 #ifdef ANTI_NO_SUN
     gl_FragData[0]=vec4(0.0,0.0,0.0,1.0);
+    gl_FragData[1]=vec4(1.0,1.0,1.0,1.0);
 #else
     float depth=texture2D(depthtex0,texcoord).r;
     vec3 view=viewPosition(texcoord,depth);
@@ -79,5 +96,6 @@ void main(){
         scatter+=vec3(1.0,0.79,0.48)*visibility/float(VOLUMETRIC_STEPS)*forward*(1.0-exp(-lengthToMarch*0.015))*VOLUMETRIC_STRENGTH*day*(1.0-rainStrength*0.7);
     }
     gl_FragData[0]=vec4(scatter,trans);
+    gl_FragData[1]=vec4(vec3(trans),1.0);
 #endif
 }

@@ -1,5 +1,6 @@
 #include "/lib/settings.glsl"
 #include "/lib/wind.glsl"
+#include "/lib/ocean.glsl"
 varying vec2 uv;
 varying vec2 lm;
 varying vec4 tint;
@@ -24,6 +25,14 @@ void main(){
     terrainId=mc_Entity.x;
     vec3 world=(gbufferModelViewInverse*p).xyz+cameraPosition;
     p.xyz+=mat3(gbufferModelView)*plantWind(world,mc_Entity.x,frameTimeCounter);
+#endif
+#ifdef WATER_PASS
+    if(abs(mc_Entity.x-10000.0)<0.5){
+        vec3 waterWorld=(gbufferModelViewInverse*p).xyz+cameraPosition;
+        vec3 normalWorld=normalize(mat3(gbufferModelViewInverse)*(gl_NormalMatrix*gl_Normal));
+        float top=max(step(0.5,normalWorld.y),step(0.50,fract(waterWorld.y+0.01)));
+        p.xyz+=mat3(gbufferModelView)*vec3(0.0,oceanWaves(waterWorld.xz,frameTimeCounter).x*top,0.0);
+    }
 #endif
     gl_Position=gl_ProjectionMatrix*p;
     uv=(gl_TextureMatrix[0]*gl_MultiTexCoord0).xy;

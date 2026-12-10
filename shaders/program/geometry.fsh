@@ -1,5 +1,6 @@
 #include "/lib/settings.glsl"
 #include "/lib/lighting.glsl"
+#include "/lib/ocean.glsl"
 uniform sampler2D texture;
 uniform sampler2D lightmap;
 uniform vec4 entityColor;
@@ -46,16 +47,15 @@ void main(){
         vec3 world=(gbufferModelViewInverse*vec4(viewPos,1.0)).xyz+cameraPosition;
         vec3 wn=normalize(mat3(gbufferModelViewInverse)*n);
         if(abs(wn.y)>0.5){
-            float t=frameTimeCounter;
-            vec2 slope=vec2(cos(dot(world.xz,vec2(0.85,0.48))+t*1.25)*0.048 + cos(dot(world.xz,vec2(-1.3,1.1))-t*1.7)*-0.027,
-                            cos(dot(world.xz,vec2(0.85,0.48))+t*1.25)*0.027 + cos(dot(world.xz,vec2(-1.3,1.1))-t*1.7)*0.023);
-            wn=normalize(wn+vec3(-slope.x,0.0,-slope.y)*WATER_WAVES);
+            wn=oceanNormal(world,frameTimeCounter,rainStrength)*sign(wn.y);
+        }else{
+            wn=normalize(wn+vec3(sin(world.y*4.0-frameTimeCounter*2.0)*0.025,0.0,cos(world.y*3.0-frameTimeCounter*1.7)*0.025)*WATER_WAVES);
         }
         n=normalize(mat3(gbufferModelView)*wn);
         // A solid tint is deliberately used instead of vanilla water's opaque blue.
         color=illuminate(vec3(0.045,0.26,0.30),viewPos,n,lm);
         base.a=0.56;
-        data=vec4(n*0.5+0.5,1.0);
+        data=vec4(n*0.5+0.5,1.0+clamp(lm.y,0.0,1.0));
     }
     gl_FragData[1]=data;
 #endif

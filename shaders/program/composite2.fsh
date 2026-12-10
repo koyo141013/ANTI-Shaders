@@ -2,6 +2,7 @@
 uniform sampler2D colortex0;
 uniform sampler2D colortex1;
 uniform sampler2D colortex3;
+uniform sampler2D colortex5;
 uniform sampler2D depthtex0;
 uniform mat4 gbufferProjectionInverse;
 uniform float viewWidth;
@@ -26,13 +27,13 @@ void main(){
         color*=1.0-ao/8.0*AO_STRENGTH;
     }
     // Depth-aware reconstruction of the half-resolution atmospheric buffer.
-    vec4 atmosphere=vec4(0.0);float weight=0.0;
+    vec4 atmosphere=vec4(0.0);vec3 transmission=vec3(0.0);float weight=0.0;
     for(int x=0;x<2;x++)for(int y=0;y<2;y++){
         vec2 uv=clamp(texcoord+(vec2(float(x),float(y))-0.5)*px*2.0,vec2(0.001),vec2(0.999));
         float d=texture2D(depthtex0,uv).r;
         float w=exp(-abs(viewPosition(uv,d).z-center.z)/max(abs(center.z)*0.05,0.5))+0.0001;
-        atmosphere+=texture2D(colortex3,uv)*w;weight+=w;
+        atmosphere+=texture2D(colortex3,uv)*w;transmission+=texture2D(colortex5,uv).rgb*w;weight+=w;
     }
-    atmosphere/=weight;
-    gl_FragData[0]=vec4(color*atmosphere.a+atmosphere.rgb,1.0);
+    atmosphere/=weight;transmission/=weight;
+    gl_FragData[0]=vec4(color*transmission+atmosphere.rgb,1.0);
 }

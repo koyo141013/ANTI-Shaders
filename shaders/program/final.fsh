@@ -2,15 +2,22 @@
 uniform sampler2D colortex0;
 uniform float viewWidth;
 uniform float viewHeight;
+uniform int isEyeInWater;
+uniform float frameTimeCounter;
 varying vec2 texcoord;
 vec3 bright(vec2 uv){vec3 c=texture2D(colortex0,clamp(uv,vec2(0.001),vec2(0.999))).rgb;return c*smoothstep(0.65,1.1,dot(c,vec3(0.2126,0.7152,0.0722)));}
 void main(){
-    vec3 c=texture2D(colortex0,texcoord).rgb;
+    vec2 uv=texcoord;
     vec2 px=1.0/vec2(max(viewWidth,1.0),max(viewHeight,1.0));
+    if(isEyeInWater==1){
+        vec2 sway=vec2(sin(texcoord.y*21.0+frameTimeCounter*1.15),cos(texcoord.x*19.0-frameTimeCounter*1.35));
+        uv=clamp(texcoord+sway*px*3.0*UNDERWATER_DISTORTION,px,vec2(1.0)-px);
+    }
+    vec3 c=texture2D(colortex0,uv).rgb;
     vec3 glow=vec3(0.0);
     for(int i=0;i<8;i++){
         float a=float(i)*0.785398163;vec2 d=vec2(cos(a),sin(a));
-        glow+=bright(texcoord+d*px*5.0)+bright(texcoord+d*px*15.0);
+        glow+=bright(uv+d*px*5.0)+bright(uv+d*px*15.0);
     }
     c+=glow*(BLOOM_STRENGTH/16.0);
     float luminance=dot(c,vec3(0.2126,0.7152,0.0722));

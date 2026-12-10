@@ -16,9 +16,13 @@ uniform vec3 cameraPosition;
 uniform float frameTimeCounter;
 uniform float rainStrength;
 uniform float wetness;
+uniform int biome_precipitation;
+uniform ivec2 eyeBrightnessSmooth;
 #include "/lib/atmosphere.glsl"
 #include "/lib/celestial.glsl"
 #include "/lib/water-detail.glsl"
+#include "/lib/ocean.glsl"
+#include "/lib/weather.glsl"
 varying vec2 texcoord;
 const int RGBA16F = 34842;
 const int colortex1Format = RGBA16F;
@@ -41,9 +45,8 @@ vec3 skyReflection(vec3 ray){
 #endif
     return sky;
 }
-vec3 traceReflection(vec3 p,vec3 n,int steps){
-    vec3 ray=reflect(normalize(p),n);
-    vec3 reflection=skyReflection(ray);
+vec3 traceSceneRay(vec3 p,vec3 n,vec3 ray,int steps,vec3 fallback){
+    vec3 reflection=fallback;
     float previousDelta=-1.0,previousT=0.18;
     for(int i=0;i<64;i++){
         if(i>=steps)break;
@@ -81,6 +84,13 @@ vec3 traceReflection(vec3 p,vec3 n,int steps){
     }
     return reflection;
 }
+vec3 traceReflection(vec3 p,vec3 n,int steps){
+    vec3 ray=reflect(normalize(p),n);
+    vec3 sun=normalize(mat3(gbufferModelViewInverse)*sunPosition);
+    float day=smoothstep(-0.08,0.15,sun.y);
+    vec3 fallback=isEyeInWater==1?waterAmbient(day,float(eyeBrightnessSmooth.y)/240.0):skyReflection(ray);
+    return traceSceneRay(p,n,ray,steps,fallback);
+}
 void main(){
     vec3 color=texture2D(colortex0,texcoord).rgb;
     vec4 data=texture2D(colortex1,texcoord);
@@ -104,33 +114,57 @@ void main(){
         float wet=clamp(wetness*material.a,0.0,1.0);
         color*=1.0-wet*0.22;
         float fresnel=0.04+0.96*pow(1.0-max(dot(normalize(-p),n),0.0),5.0);
+        float puddle=puddleCoverage(world,wet,biome_precipitation);
+        vec2 rings=rainRipple(world,frameTimeCounter)*rainStrength*puddle;
+        n=normalize(n+mat3(vec3(gbufferModelViewInverse[0][0],gbufferModelViewInverse[1][0],gbufferModelViewInverse[2][0]),vec3(gbufferModelViewInverse[0][1],gbufferModelViewInverse[1][1],gbufferModelViewInverse[2][1]),vec3(gbufferModelViewInverse[0][2],gbufferModelViewInverse[1][2],gbufferModelViewInverse[2][2]))*vec3(rings.x,0.0,rings.y));
         float amount=wet*WET_REFLECTION*(0.10+fresnel*0.65)*(0.45+patches*0.55);
+        amount=max(amount,puddle*(0.20+fresnel*0.70));
         color=mix(color,traceReflection(p,n,WET_REFLECTION_STEPS),amount);
     }
 #endif
-    if(data.a>0.5 && surfaceDepth<opaqueDepth && isEyeInWater==0){
+    if(data.a>0.5 && surfaceDepth<opaqueDepth && (isEyeInWater==0 || isEyeInWater==1)){
         vec3 n=normalize(data.xyz*2.0-1.0);
-        float thickness=clamp(length(viewAt(texcoord,opaqueDepth)-p),0.0,24.0);
-        vec2 refracted=clamp(texcoord+n.xy*0.007*(1.0-exp(-thickness*0.3)),vec2(0.002),vec2(0.998));
-        if(texture2D(depthtex1,refracted).r<=surfaceDepth)refracted=texcoord;
-        vec3 transmission=exp(-vec3(0.28,0.075,0.035)*thickness*WATER_ABSORPTION);
-        vec3 bottom=(gbufferModelViewInverse*vec4(viewAt(refracted,texture2D(depthtex1,refracted).r),1.0)).xyz+cameraPosition;
-        vec3 under=texture2D(colortex2,refracted).rgb;
-#ifndef ANTI_NO_SUN
-        under+=vec3(0.13,0.22,0.20)*waterCaustics(bottom,frameTimeCounter)*exp(-thickness*0.18)*WATER_CAUSTICS*day*(1.0-rainStrength);
-#endif
-        under=under*transmission+vec3(0.015,0.12,0.15)*(1.0-transmission);
-        color=mix(color,under,0.65);
         if(dot(n,-p)<0.0)n=-n;
-        float fresnel=0.035+0.965*pow(1.0-max(dot(normalize(-p),n),0.0),5.0);
-        color=mix(color,traceReflection(p,n,REFLECTION_STEPS),clamp((0.14+fresnel*0.86)*WATER_REFLECTION,0.0,1.0));
-        vec3 normalWorld=normalize(mat3(gbufferModelViewInverse)*n);
-        float foam=shorelineFoam(world,thickness,frameTimeCounter)*smoothstep(0.65,0.95,abs(normalWorld.y));
-        color=mix(color,mix(vec3(0.06,0.09,0.15),vec3(0.78,0.86,0.83),day),foam);
+        vec3 incident=normalize(p);
+        float skyExposure=clamp(data.a-1.0,0.0,1.0);
+        float eta=isEyeInWater==1?1.333333:0.750000;
+        float fresnel=dielectricFresnel(max(dot(-incident,n),0.0),eta);
+        vec3 transmittedRay=refract(incident,n,eta);
+        vec3 reflected=traceReflection(p,n,REFLECTION_STEPS);
+        if(isEyeInWater==1){
+            // Below the critical angle, refraction reveals the world above the water.
+            // Beyond it, refract() returns zero and the interface is totally reflective.
+            vec3 outside=vec3(0.0);
+            if(fresnel<0.999 && dot(transmittedRay,transmittedRay)>0.001){
+                outside=traceSceneRay(p,-n,transmittedRay,WATER_REFRACTION_STEPS,skyReflection(transmittedRay));
+            }
+            color=mix(outside,reflected,fresnel);
+        }else{
+            float thickness=clamp(length(viewAt(texcoord,opaqueDepth)-p),0.0,96.0);
+            vec2 refracted=clamp(texcoord+n.xy*0.008*(1.0-exp(-thickness*0.3)),vec2(0.002),vec2(0.998));
+            if(texture2D(depthtex1,refracted).r<=surfaceDepth)refracted=texcoord;
+            vec3 bottom=(gbufferModelViewInverse*vec4(viewAt(refracted,texture2D(depthtex1,refracted).r),1.0)).xyz+cameraPosition;
+            vec3 under=traceSceneRay(p,-n,transmittedRay,WATER_REFRACTION_STEPS,texture2D(colortex2,refracted).rgb);
+#ifndef ANTI_NO_SUN
+            under+=vec3(0.18,0.30,0.24)*waterCaustics(bottom,frameTimeCounter)*exp(-thickness*0.14)*WATER_CAUSTICS*day*skyExposure*(1.0-rainStrength);
+#endif
+            vec3 transmission=waterTransmission(thickness);
+            under=under*transmission+waterAmbient(day,skyExposure)*(1.0-transmission);
+            color=mix(under,reflected,clamp(fresnel*WATER_REFLECTION,0.0,1.0));
+            vec3 normalWorld=normalize(mat3(gbufferModelViewInverse)*n);
+            float foam=shorelineFoam(world,thickness,frameTimeCounter)*smoothstep(0.65,0.95,abs(normalWorld.y));
+            color=mix(color,mix(vec3(0.03,0.05,0.10),vec3(0.80,0.90,0.87),day),foam);
+#ifndef ANTI_NO_SUN
+            vec3 light=normalize(sunPosition);
+            float exponent=mix(1000.0,96.0,WATER_ROUGHNESS);
+            float glitter=pow(max(dot(reflect(-light,n),normalize(-p)),0.0),exponent);
+            color+=vec3(1.6,1.25,0.75)*glitter*day*skyExposure*(1.0-rainStrength*0.9)*WATER_REFLECTION;
+#endif
+        }
     }
 #ifndef ANTI_NO_SUN
     if(isEyeInWater==1 && surfaceDepth<0.999999 && material.a>0.01){
-        color+=vec3(0.12,0.22,0.18)*waterCaustics(world,frameTimeCounter)*WATER_CAUSTICS*day*material.a;
+        color+=vec3(0.22,0.38,0.28)*waterCaustics(world,frameTimeCounter)*WATER_CAUSTICS*day*material.a;
     }
 #endif
     gl_FragData[0]=vec4(color,1.0);

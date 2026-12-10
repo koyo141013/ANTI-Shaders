@@ -33,3 +33,23 @@ option.WET_REFLECTION_STEPS=Wet reflection quality
 option.WATER_FOAM=Shoreline foam
 option.WATER_CAUSTICS=Water caustics
 option.COLOR_SATURATION=Color saturation
+
+screen.UNDERWATER=Underwater
+option.WATER_STYLE=Water palette
+option.WATER_CLARITY=Water clarity
+option.WATER_WAVE_HEIGHT=Wave geometry height
+option.WATER_REFRACTION_STEPS=Refraction quality
+option.WATER_ROUGHNESS=Sun glitter roughness
+option.UNDERWATER_STEPS=Underwater quality
+option.UNDERWATER_GODRAYS=Underwater light shafts
+option.UNDERWATER_PARTICLES=Suspended particles
+option.UNDERWATER_DISTORTION=Underwater lens sway
+value.WATER_STYLE.0=Tropical
+value.WATER_STYLE.1=Deep ocean
+value.WATER_STYLE.2=River
+
+screen.WEATHER=Weather
+option.PUDDLE_AMOUNT=Puddle coverage
+option.RAIN_VISIBILITY=Rain opacity
+option.SNOW_VISIBILITY=Snow opacity
+option.SNOW_DRIFT=Snow drift

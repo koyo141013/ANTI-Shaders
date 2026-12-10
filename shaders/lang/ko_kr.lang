@@ -33,3 +33,23 @@ option.WET_REFLECTION_STEPS=젖은 표면 반사 품질
 option.WATER_FOAM=물가 거품
 option.WATER_CAUSTICS=물속 빛무늬
 option.COLOR_SATURATION=색감 채도
+
+screen.UNDERWATER=물속
+option.WATER_STYLE=물 색상
+option.WATER_CLARITY=물 투명도
+option.WATER_WAVE_HEIGHT=수면 높이 움직임
+option.WATER_REFRACTION_STEPS=굴절 품질
+option.WATER_ROUGHNESS=햇빛 반짝임 퍼짐
+option.UNDERWATER_STEPS=물속 품질
+option.UNDERWATER_GODRAYS=물속 빛기둥
+option.UNDERWATER_PARTICLES=떠다니는 입자
+option.UNDERWATER_DISTORTION=물속 화면 일렁임
+value.WATER_STYLE.0=맑은 청록
+value.WATER_STYLE.1=깊은 바다
+value.WATER_STYLE.2=초록빛 강
+
+screen.WEATHER=비·눈·웅덩이
+option.PUDDLE_AMOUNT=웅덩이 양
+option.RAIN_VISIBILITY=빗줄기 선명도
+option.SNOW_VISIBILITY=눈송이 선명도
+option.SNOW_DRIFT=눈송이 흔들림
