@@ -2,19 +2,29 @@ name: Publish shader release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish or verify
+        required: true
+        default: v0.4.0
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
       - name: Validate version and package
         shell: bash
         run: |
           set -euo pipefail
           VERSION="$(tr -d '\r\n' < VERSION)"
-          [[ "$GITHUB_REF_NAME" == "v$VERSION" ]]
+          [[ "$RELEASE_TAG" == "v$VERSION" ]]
           [[ -f "docs/downloads/ANTI-v$VERSION.zip" ]]
           cd docs/downloads
           sha256sum --check SHA256SUMS.txt
@@ -28,4 +38,11 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "docs/downloads/ANTI-$GITHUB_REF_NAME.zip" docs/downloads/SHA256SUMS.txt --title "ANTI $GITHUB_REF_NAME" --notes-file notes.md
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "docs/downloads/ANTI-$RELEASE_TAG.zip" docs/downloads/SHA256SUMS.txt --clobber
+          else
+            gh release create "$RELEASE_TAG" "docs/downloads/ANTI-$RELEASE_TAG.zip" docs/downloads/SHA256SUMS.txt --title "ANTI $RELEASE_TAG" --notes-file notes.md
+          fi
