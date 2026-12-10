@@ -1,6 +1,9 @@
 const scene=document.querySelector('#scene');
 document.querySelectorAll('[data-tone]').forEach(button=>button.addEventListener('click',()=>{
   scene.dataset.tone=button.dataset.tone;
+  const image=scene.querySelector('img');
+  image.src=button.dataset.tone==='night'?'assets/cloud-demo-night.png':'assets/cloud-demo.png';
+  image.alt='ANTI 하늘·구름 코드의 '+(button.dataset.tone==='night'?'밤':'낮')+' 하늘 기술 미리보기 (게임 스크린샷 아님)';
   document.querySelectorAll('[data-tone]').forEach(item=>{item.classList.toggle('active',item===button);item.setAttribute('aria-pressed',String(item===button));});
 }));
 const presetNames={PERFORMANCE:'Performance',BALANCED:'Balanced',ULTRA:'Ultra'};

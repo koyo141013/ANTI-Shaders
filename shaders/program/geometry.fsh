@@ -12,9 +12,14 @@ varying vec2 lm;
 varying vec4 tint;
 varying vec3 viewPos;
 varying vec3 viewNormal;
+#ifdef TERRAIN_PASS
+varying float terrainId;
+#endif
 #ifdef WATER_PASS
 varying float water;
 /* DRAWBUFFERS:01 */
+#elif defined(MATERIAL_PASS)
+/* DRAWBUFFERS:04 */
 #else
 /* DRAWBUFFERS:0 */
 #endif
@@ -53,6 +58,16 @@ void main(){
         data=vec4(n*0.5+0.5,1.0);
     }
     gl_FragData[1]=data;
+#endif
+    #ifdef MATERIAL_PASS
+    vec4 material=vec4(0.0);
+#ifdef TERRAIN_PASS
+    vec3 worldNormal=normalize(mat3(gbufferModelViewInverse)*n);
+    float plant=(abs(terrainId-10001.0)<0.5 || abs(terrainId-10002.0)<0.5)?1.0:0.0;
+    float exposed=smoothstep(0.86,0.96,lm.y)*smoothstep(0.80,0.96,worldNormal.y)*(1.0-plant);
+    material=vec4(n*0.5+0.5,exposed);
+#endif
+    gl_FragData[1]=material;
 #endif
     gl_FragData[0]=vec4(color,base.a);
 }

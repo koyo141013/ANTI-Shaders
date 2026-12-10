@@ -24,3 +24,12 @@ option.WATER_ABSORPTION=Water absorption
 profile.PERFORMANCE=Performance
 profile.BALANCED=Balanced
 profile.ULTRA=Ultra
+
+option.CLOUD_DETAIL=Cloud edge detail
+option.STAR_STRENGTH=Stars
+option.MILKY_WAY=Milky Way
+option.WET_REFLECTION=Wet-surface reflection
+option.WET_REFLECTION_STEPS=Wet reflection quality
+option.WATER_FOAM=Shoreline foam
+option.WATER_CAUSTICS=Water caustics
+option.COLOR_SATURATION=Color saturation

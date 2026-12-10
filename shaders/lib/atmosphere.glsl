@@ -6,12 +6,18 @@ float noise3(vec3 p){
 }
 float cloudDensity(vec3 world,float time,float rain){
     float height=(world.y-CLOUD_HEIGHT)/CLOUD_THICKNESS;
-    float envelope=smoothstep(0.0,0.16,height)*(1.0-smoothstep(0.58,1.0,height));
-    vec3 p=world*vec3(0.006,0.016,0.006);
+    float envelope=smoothstep(0.0,0.12,height)*(1.0-smoothstep(0.58,1.0,height));
+    vec3 p=world*vec3(0.006,0.012,0.006);
     p.xz+=vec2(time*0.009,time*0.003)*CLOUD_SPEED;
     float n=noise3(p)*0.60+noise3(p*2.03+7.1)*0.28+noise3(p*4.11)*0.12;
-    float threshold=1.0-CLOUD_COVERAGE-rain*0.15;
-    return smoothstep(threshold,threshold+0.23,n)*envelope;
+    float weather=noise3(vec3(p.x*0.38+3.1,0.37,p.z*0.38));
+    float threshold=1.0-CLOUD_COVERAGE-rain*0.15+(height*height)*0.18-(weather-0.5)*0.45;
+    float body=smoothstep(threshold,threshold+0.18,n)*envelope;
+    if(CLOUD_DETAIL>0.0 && body>0.001){
+        float erosion=noise3(p*9.7+vec3(0.0,time*0.025,0.0));
+        body=max(0.0,body-(1.0-erosion)*CLOUD_DETAIL*(1.0-body)*0.35);
+    }
+    return body;
 }
 vec3 atmosphereSky(vec3 w,vec3 sun,vec3 base,float rain){
     float day=smoothstep(-0.08,0.15,sun.y);

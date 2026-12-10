@@ -13,6 +13,8 @@ void main(){
         glow+=bright(texcoord+d*px*5.0)+bright(texcoord+d*px*15.0);
     }
     c+=glow*(BLOOM_STRENGTH/16.0);
+    float luminance=dot(c,vec3(0.2126,0.7152,0.0722));
+    c=max(mix(vec3(luminance),c,COLOR_SATURATION),vec3(0.0));
     c*=EXPOSURE;
     // Filmic highlight rolloff in linear light, followed by display encoding.
     c=clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14),0.0,1.0);

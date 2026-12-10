@@ -40,6 +40,7 @@ void main(){
     float trans=exp(-min(distanceToSurface,1400.0)*density);
     vec3 scatter=fogColor*(1.0-trans);
     if(isEyeInWater==1)scatter=vec3(0.015,0.14,0.18)*(1.0-trans);
+    if(depth>0.999999 && isEyeInWater==0){trans=1.0;scatter=vec3(0.0);}
     // March inside the cloud layer, clipping against actual world geometry.
     if(abs(ray.y)>0.004 && isEyeInWater==0){
         float a=(CLOUD_HEIGHT-cameraPosition.y)/ray.y;

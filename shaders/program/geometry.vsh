@@ -5,6 +5,9 @@ varying vec2 lm;
 varying vec4 tint;
 varying vec3 viewPos;
 varying vec3 viewNormal;
+#ifdef TERRAIN_PASS
+varying float terrainId;
+#endif
 #if defined(WATER_PASS) || defined(TERRAIN_PASS)
 attribute vec4 mc_Entity;
 #endif
@@ -18,6 +21,7 @@ uniform float frameTimeCounter;
 void main(){
     vec4 p=gl_ModelViewMatrix*gl_Vertex;
 #ifdef TERRAIN_PASS
+    terrainId=mc_Entity.x;
     vec3 world=(gbufferModelViewInverse*p).xyz+cameraPosition;
     p.xyz+=mat3(gbufferModelView)*plantWind(world,mc_Entity.x,frameTimeCounter);
 #endif

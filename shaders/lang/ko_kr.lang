@@ -24,3 +24,12 @@ option.WATER_ABSORPTION=물 깊이 색감
 profile.PERFORMANCE=Performance
 profile.BALANCED=Balanced
 profile.ULTRA=Ultra
+
+option.CLOUD_DETAIL=구름 가장자리 디테일
+option.STAR_STRENGTH=별 밝기
+option.MILKY_WAY=은하수
+option.WET_REFLECTION=젖은 표면 반사
+option.WET_REFLECTION_STEPS=젖은 표면 반사 품질
+option.WATER_FOAM=물가 거품
+option.WATER_CAUSTICS=물속 빛무늬
+option.COLOR_SATURATION=색감 채도
