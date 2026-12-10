@@ -1,12 +1,12 @@
 // Height and its analytic derivatives share the same wave spectrum.
 vec3 oceanWaves(vec2 p,float time){
     vec3 wave=vec3(0.0);
-    for(int i=0;i<4;i++){
+    for(int i=0;i<6;i++){
         float f=float(i);
         vec2 direction=normalize(vec2(cos(f*1.93+0.3),sin(f*1.93+0.3)));
-        float k=0.85*pow(1.85,f);
+        float k=0.48*pow(1.85,f);
         float amplitude=pow(0.48,f);
-        float phase=dot(p,direction)*k-time*sqrt(9.81*k)*0.55;
+        float phase=dot(p,direction)*k-time*WATER_WAVE_SPEED*sqrt(9.81*k)*0.55;
         wave.x+=sin(phase)*amplitude;
         wave.yz+=direction*cos(phase)*amplitude*k;
     }
@@ -14,8 +14,9 @@ vec3 oceanWaves(vec2 p,float time){
 }
 vec3 oceanNormal(vec3 world,float time,float rain){
     vec3 wave=oceanWaves(world.xz,time);
-    vec2 ripple=vec2(sin(world.x*10.0+world.z*8.0+time*5.0),cos(world.z*12.0-world.x*7.0-time*4.0));
-    vec2 slope=wave.yz+ripple*rain*0.018*WATER_WAVES;
+    float t=time*WATER_WAVE_SPEED;
+    vec2 ripple=vec2(sin(world.x*7.0+world.z*4.0+t*2.7)+sin(world.x*3.1-world.z*5.3-t*1.9)*0.5,cos(world.z*6.0-world.x*3.0-t*2.4)+cos(world.z*2.7+world.x*4.7+t*2.1)*0.5);
+    vec2 slope=wave.yz+ripple*(0.028+rain*0.025)*WATER_RIPPLES*WATER_WAVES;
     return normalize(vec3(-slope.x,1.0,-slope.y));
 }
 vec3 waterExtinction(){

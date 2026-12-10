@@ -53,3 +53,6 @@ option.PUDDLE_AMOUNT=Puddle coverage
 option.RAIN_VISIBILITY=Rain opacity
 option.SNOW_VISIBILITY=Snow opacity
 option.SNOW_DRIFT=Snow drift
+
+option.WATER_WAVE_SPEED=Wave speed
+option.WATER_RIPPLES=Fine ripples

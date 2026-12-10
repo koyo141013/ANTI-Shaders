@@ -53,3 +53,6 @@ option.PUDDLE_AMOUNT=웅덩이 양
 option.RAIN_VISIBILITY=빗줄기 선명도
 option.SNOW_VISIBILITY=눈송이 선명도
 option.SNOW_DRIFT=눈송이 흔들림
+
+option.WATER_WAVE_SPEED=물결 속도
+option.WATER_RIPPLES=잔물결 강도
