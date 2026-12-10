@@ -3,16 +3,15 @@ uniform int biome_precipitation;
 uniform float frameTimeCounter;
 uniform mat4 gbufferModelViewInverse;
 uniform mat4 gbufferModelView;
+uniform vec3 cameraPosition;
 varying vec2 uv;
 varying vec4 tint;
 varying float distanceToEye;
+varying float worldHeight;
 void main(){
     vec4 p=gl_ModelViewMatrix*gl_Vertex;
-    if(biome_precipitation==2){
-        vec3 world=(gbufferModelViewInverse*p).xyz;
-        vec3 drift=vec3(sin(world.y*0.35+frameTimeCounter*0.8),0.0,cos(world.y*0.27+frameTimeCounter*0.65))*0.14*SNOW_DRIFT;
-        p.xyz+=mat3(gbufferModelView)*drift;
-    }
+    // Keep the weather quads rigid. Per-vertex lateral displacement bends long strips.
+    worldHeight=(gbufferModelViewInverse*p).y+cameraPosition.y;
     gl_Position=gl_ProjectionMatrix*p;
     uv=(gl_TextureMatrix[0]*gl_MultiTexCoord0).xy;tint=gl_Color;distanceToEye=length(p.xyz);
 }
