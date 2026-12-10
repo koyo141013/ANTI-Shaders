@@ -1,0 +1,26 @@
+option.SHADOW_STRENGTH=Shadow strength
+option.shadowMapResolution=Shadow resolution
+option.shadowDistance=Shadow distance
+option.WATER_REFLECTION=Water reflections
+option.WATER_WAVES=Water ripples
+option.REFLECTION_STEPS=Reflection quality
+option.BLOOM_STRENGTH=Soft bloom
+option.EXPOSURE=Exposure
+
+screen.SKY=Sky & clouds
+screen.LIGHT=Lighting & atmosphere
+screen.WATER=Water
+screen.QUALITY=Quality
+option.CLOUD_COVERAGE=Cloud coverage
+option.CLOUD_HEIGHT=Cloud base height
+option.CLOUD_THICKNESS=Cloud thickness
+option.CLOUD_SPEED=Cloud speed
+option.CLOUD_STEPS=Cloud quality
+option.VOLUMETRIC_STRENGTH=Light shafts
+option.VOLUMETRIC_STEPS=Light shaft quality
+option.AO_STRENGTH=Ambient occlusion
+option.WIND_STRENGTH=Foliage wind
+option.WATER_ABSORPTION=Water absorption
+profile.PERFORMANCE=Performance
+profile.BALANCED=Balanced
+profile.ULTRA=Ultra

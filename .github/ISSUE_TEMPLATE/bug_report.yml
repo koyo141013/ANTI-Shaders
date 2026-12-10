@@ -1,0 +1,30 @@
+name: 셰이더 오류 제보
+description: ANTI 로딩 오류 또는 렌더링 문제를 알려 주세요.
+title: '[Bug] '
+body:
+  - type: input
+    id: version
+    attributes:
+      label: ANTI 버전
+      placeholder: v0.4.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 실행 환경
+      description: Minecraft / Iris / Sodium 버전과 GPU, 품질 프로필을 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 증상과 재현 방법
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: 관련 오류 로그
+      description: latest.log의 관련 오류 부분만 붙여 넣으세요. 토큰, 서버 주소 등 개인 정보는 지워 주세요.
+      render: text

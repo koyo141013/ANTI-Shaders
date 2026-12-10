@@ -1,0 +1,31 @@
+name: Publish shader release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate version and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '\r\n' < VERSION)"
+          [[ "$GITHUB_REF_NAME" == "v$VERSION" ]]
+          [[ -f "docs/downloads/ANTI-v$VERSION.zip" ]]
+          cd docs/downloads
+          sha256sum --check SHA256SUMS.txt
+      - name: Extract release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '\r\n' < VERSION)"
+          awk -v ver="$VERSION" '/^## v/ { if (found) exit; if (index($0, "## v" ver " ") == 1) {found=1;next} } found {print}' CHANGELOG.md > notes.md
+          test -s notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "docs/downloads/ANTI-$GITHUB_REF_NAME.zip" docs/downloads/SHA256SUMS.txt --title "ANTI $GITHUB_REF_NAME" --notes-file notes.md

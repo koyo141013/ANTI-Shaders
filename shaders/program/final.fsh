@@ -1,0 +1,21 @@
+#include "/lib/settings.glsl"
+uniform sampler2D colortex0;
+uniform float viewWidth;
+uniform float viewHeight;
+varying vec2 texcoord;
+vec3 bright(vec2 uv){vec3 c=texture2D(colortex0,clamp(uv,vec2(0.001),vec2(0.999))).rgb;return c*smoothstep(0.65,1.1,dot(c,vec3(0.2126,0.7152,0.0722)));}
+void main(){
+    vec3 c=texture2D(colortex0,texcoord).rgb;
+    vec2 px=1.0/vec2(max(viewWidth,1.0),max(viewHeight,1.0));
+    vec3 glow=vec3(0.0);
+    for(int i=0;i<8;i++){
+        float a=float(i)*0.785398163;vec2 d=vec2(cos(a),sin(a));
+        glow+=bright(texcoord+d*px*5.0)+bright(texcoord+d*px*15.0);
+    }
+    c+=glow*(BLOOM_STRENGTH/16.0);
+    c*=EXPOSURE;
+    // Filmic highlight rolloff in linear light, followed by display encoding.
+    c=clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14),0.0,1.0);
+    c=pow(c,vec3(1.0/2.2));
+    gl_FragColor=vec4(c,1.0);
+}

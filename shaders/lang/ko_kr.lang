@@ -1,0 +1,26 @@
+option.SHADOW_STRENGTH=그림자 강도
+option.shadowMapResolution=그림자 해상도
+option.shadowDistance=그림자 거리
+option.WATER_REFLECTION=물 반사 강도
+option.WATER_WAVES=물결 강도
+option.REFLECTION_STEPS=반사 품질
+option.BLOOM_STRENGTH=빛 번짐
+option.EXPOSURE=밝기
+
+screen.SKY=하늘과 구름
+screen.LIGHT=빛과 대기
+screen.WATER=물
+screen.QUALITY=품질
+option.CLOUD_COVERAGE=구름 양
+option.CLOUD_HEIGHT=구름 시작 높이
+option.CLOUD_THICKNESS=구름 두께
+option.CLOUD_SPEED=구름 이동 속도
+option.CLOUD_STEPS=구름 품질
+option.VOLUMETRIC_STRENGTH=빛기둥 강도
+option.VOLUMETRIC_STEPS=빛기둥 품질
+option.AO_STRENGTH=주변광 차폐
+option.WIND_STRENGTH=풀과 나뭇잎 흔들림
+option.WATER_ABSORPTION=물 깊이 색감
+profile.PERFORMANCE=Performance
+profile.BALANCED=Balanced
+profile.ULTRA=Ultra

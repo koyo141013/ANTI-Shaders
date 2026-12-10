@@ -1,0 +1,8 @@
+GPU: NVIDIA GeForce RTX 3060 Ti/PCIe/SSE2 / 4.6.0 NVIDIA 560.94
+Compile + link: 66 program pairs passed (132 stages, all 3 dimensions)
+Shadow render test: lit 2.4750 > occluded 1.6290 PASS
+Water mask / sky reflection framebuffer test PASS, RGB delta=0.45890924
+SSR geometry framebuffer test PASS: red scene reflected instead of sky; RGB=[0.7527951, 0.029170774, 0.03708836, 1.0]
+Volumetric cloud movement render test PASS: frame delta=93.90807011676952
+Nether atmosphere bypass render test PASS
+LIMIT: synthetic OpenGL tests only; Iris patcher and in-game visuals not tested.
