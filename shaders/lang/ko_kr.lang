@@ -63,3 +63,8 @@ option.AO_SAMPLES=모서리 음영 품질
 option.IMAGE_SHARPNESS=화면 선명도
 
 option.NATURAL_BRIGHTNESS=자연스러운 밝기
+
+option.AIR_HAZE=햇빛이 보이는 대기 안개
+option.SUN_SHAFT_REACH=햇빛 기둥 거리
+option.SHAFT_CLOUD_CONTRAST=구름 틈 빛 대비
+profile.SUNRAYS=구름 틈 햇빛 (고품질)

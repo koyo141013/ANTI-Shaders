@@ -29,6 +29,7 @@ float shadowFog(vec3 pos){
     return step(uv.z-0.0003,texture2D(shadowtex0,uv.xy).r);
 }
 #include "/lib/underwater-volume.glsl"
+#include "/lib/air-rays.glsl"
 void main(){
     if(isEyeInWater==1){
         float d=texture2D(depthtex0,texcoord).r;
@@ -52,7 +53,7 @@ void main(){
     vec3 sun=normalize(mat3(gbufferModelViewInverse)*sunPosition);
     float day=smoothstep(-0.08,0.15,sun.y);
     vec3 fogColor=atmosphereSky(ray,sun,skyColor,rainStrength)*0.65;
-    float density=mix(0.00065,0.0028,rainStrength);
+    float density=mix(0.00065,0.0028,rainStrength)*(0.65+AIR_HAZE);
     if(isEyeInWater==1)density=0.065;
     float trans=exp(-min(distanceToSurface,1400.0)*density);
     vec3 scatter=fogColor*(1.0-trans);
@@ -86,15 +87,9 @@ void main(){
             trans*=cloudTrans;
         }
     }
-    if(VOLUMETRIC_STRENGTH>0.0 && isEyeInWater==0){
-        float lengthToMarch=min(distanceToSurface,96.0),visibility=0.0;
-        for(int i=0;i<VOLUMETRIC_STEPS;i++){
-            vec3 p=ray*lengthToMarch*(float(i)+0.5)/float(VOLUMETRIC_STEPS);
-            visibility+=shadowFog(p);
-        }
-        float forward=pow(max(dot(ray,sun),0.0),10.0);
-        scatter+=vec3(1.0,0.79,0.48)*visibility/float(VOLUMETRIC_STEPS)*forward*(1.0-exp(-lengthToMarch*0.015))*VOLUMETRIC_STRENGTH*day*(1.0-rainStrength*0.7);
-    }
+    vec3 origin=(gbufferModelViewInverse*vec4(0.0,0.0,0.0,1.0)).xyz;
+    float skyExposure=clamp(float(eyeBrightnessSmooth.y)/240.0,0.0,1.0);
+    scatter+=integrateAirRays(ray,distanceToSurface,sun,day,rainStrength,frameTimeCounter,cameraPosition,origin,skyExposure);
     gl_FragData[0]=vec4(scatter,trans);
     gl_FragData[1]=vec4(vec3(trans),1.0);
 #endif

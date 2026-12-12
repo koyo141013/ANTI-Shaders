@@ -63,3 +63,8 @@ option.AO_SAMPLES=Ambient occlusion quality
 option.IMAGE_SHARPNESS=Image sharpness
 
 option.NATURAL_BRIGHTNESS=Natural brightness
+
+option.AIR_HAZE=Atmospheric haze
+option.SUN_SHAFT_REACH=Sun shaft distance
+option.SHAFT_CLOUD_CONTRAST=Cloud light contrast
+profile.SUNRAYS=Cinematic sun rays
