@@ -1,0 +1,12 @@
+Ocean optics PASS: normal-incidence Fresnel ~2%, critical-angle total reflection, animated geometric waves
+Underwater RGB transmission PASS: far < near for every channel, red attenuates first; far RGB=[0.030726846, 0.30299446, 0.5369253, 1.0]
+Underwater shaft shadow test PASS: lit scattering=0.03212583, blocked=0.017648075
+Covered/cave water ambient PASS: no sky exposure dims scattering
+Atmosphere combine PASS: independent RGB attenuation is preserved (not grayscale fog)
+Puddle growth PASS: wet rain coverage > dry coverage; snow does not create rain puddles
+Snow/rain render PASS: isolated snowflake coverage=13 pixels versus rain=256
+Cloud shadow render PASS: spatial coverage, movement and night bypass
+Natural brightness render PASS: middle-gray gain=1.1947628, HDR highlight gain=1.0000203, black=0.0
+Crepuscular rays PASS: cloud-shaped contrast, terrain occlusion, night/interior suppression; range=0.0038312245..0.20917776
+Night sky render PASS: finite star field and blue-dominant galaxy, star sum=0.0077669104
+LIMIT: synthetic OpenGL scene tests; Minecraft/Iris in-game behavior and FPS untested

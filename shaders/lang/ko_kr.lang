@@ -68,3 +68,14 @@ option.AIR_HAZE=햇빛이 보이는 대기 안개
 option.SUN_SHAFT_REACH=햇빛 기둥 거리
 option.SHAFT_CLOUD_CONTRAST=구름 틈 빛 대비
 profile.SUNRAYS=구름 틈 햇빛 (고품질)
+
+screen.NIGHT=밤하늘
+option.STAR_DENSITY=별 개수
+option.NIGHT_SKY_BRIGHTNESS=밤하늘 밝기
+option.NIGHT_CLOUD_OPACITY=밤 구름 두께
+option.MOON_SIZE=달 크기
+option.MOON_GLOW=달빛 번짐
+option.MOON_STYLE=달 모양
+profile.STARLIGHT=푸른 은하수와 초승달
+value.MOON_STYLE.0=게임 달 위상
+value.MOON_STYLE.1=초승달 고정

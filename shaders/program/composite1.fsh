@@ -74,10 +74,10 @@ void main(){
                 if(d>0.002){
                     float sunD=cloudDensity(p+sun*18.0,frameTimeCounter,rainStrength)+cloudDensity(p+sun*42.0,frameTimeCounter,rainStrength);
                     float sunVisibility=exp(-sunD*2.6);
-                    vec3 ambient=mix(vec3(0.035,0.045,0.085),vec3(0.26,0.34,0.49),day);
-                    vec3 direct=mix(vec3(0.025,0.04,0.08),vec3(1.18,1.02,0.80),day)*sunVisibility;
+                    vec3 ambient=mix(vec3(0.012,0.019,0.038),vec3(0.26,0.34,0.49),day);
+                    vec3 direct=mix(vec3(0.010,0.016,0.030),vec3(1.18,1.02,0.80),day)*sunVisibility;
                     float silver=pow(max(dot(ray,sun),0.0),12.0)*sunVisibility*day;
-                    float opacity=1.0-exp(-d*stepLength*0.075);
+                    float opacity=(1.0-exp(-d*stepLength*0.075))*mix(NIGHT_CLOUD_OPACITY,1.0,day);
                     cloudLight+=(ambient+direct+silver*vec3(0.55,0.43,0.27))*opacity*cloudTrans;
                     cloudTrans*=1.0-opacity;
                     if(cloudTrans<0.02)break;
