@@ -5,6 +5,9 @@ uniform sampler2D colortex2;
 uniform sampler2D colortex4;
 uniform sampler2D depthtex0;
 uniform sampler2D depthtex1;
+uniform sampler2D shadowtex0;
+uniform mat4 shadowModelView;
+uniform mat4 shadowProjection;
 uniform mat4 gbufferProjection;
 uniform mat4 gbufferProjectionInverse;
 uniform mat4 gbufferModelViewInverse;
@@ -35,6 +38,13 @@ const float wetnessHalflife = 80.0;
 const float drynessHalflife = 180.0;
 /* DRAWBUFFERS:0 */
 vec3 viewAt(vec2 uv,float d){vec4 p=gbufferProjectionInverse*vec4(uv*2.0-1.0,d*2.0-1.0,1.0);return p.xyz/p.w;}
+float causticVisibility(vec3 world){
+    vec4 clip=shadowProjection*shadowModelView*vec4(world-cameraPosition+vec3(0.0,0.035,0.0),1.0);
+    vec3 uv=clip.xyz/clip.w*0.5+0.5;
+    // Outside shadow coverage, suppress the accent instead of lighting caves.
+    if(any(lessThan(uv,vec3(0.002))) || any(greaterThan(uv,vec3(0.998))))return 0.0;
+    return step(uv.z-0.0004,texture2D(shadowtex0,uv.xy).r);
+}
 vec3 skyReflection(vec3 ray){
     vec3 w=normalize(mat3(gbufferModelViewInverse)*ray);
     vec3 s=normalize(mat3(gbufferModelViewInverse)*sunPosition);
@@ -146,13 +156,19 @@ void main(){
             vec3 bottom=(gbufferModelViewInverse*vec4(viewAt(refracted,texture2D(depthtex1,refracted).r),1.0)).xyz+cameraPosition;
             vec3 under=traceSceneRay(p,-n,transmittedRay,WATER_REFRACTION_STEPS,texture2D(colortex2,refracted).rgb);
 #ifndef ANTI_NO_SUN
-            under+=vec3(0.18,0.30,0.24)*waterCaustics(bottom,frameTimeCounter)*exp(-thickness*0.14)*WATER_CAUSTICS*day*skyExposure*(1.0-rainStrength);
+            if(opaqueDepth<0.999999 && WATER_CAUSTICS>0.0){
+                under+=causticLight(bottom,sun,frameTimeCounter,causticVisibility(bottom)*skyExposure,rainStrength)*exp(-thickness*0.14);
+            }
 #endif
             vec3 transmission=waterTransmission(thickness);
             under=under*transmission+waterAmbient(day,skyExposure)*(1.0-transmission);
             color=mix(under,reflected,clamp(fresnel*WATER_REFLECTION,0.0,1.0));
             vec3 normalWorld=normalize(mat3(gbufferModelViewInverse)*n);
-            float foam=shorelineFoam(world,thickness,frameTimeCounter)*smoothstep(0.65,0.95,abs(normalWorld.y));
+            vec3 opaqueWorld=(gbufferModelViewInverse*vec4(viewAt(texcoord,opaqueDepth),1.0)).xyz+cameraPosition;
+            // Vertical water depth keeps the foam width steadier at grazing angles.
+            float shoreDepth=opaqueDepth<0.999999?abs(world.y-opaqueWorld.y):96.0;
+            float foam=shorelineFoam(world,shoreDepth,frameTimeCounter)*smoothstep(0.65,0.95,abs(normalWorld.y));
+            if(WATER_WHITE_CAPS>0.0)foam=max(foam,crestFoam(oceanWaves(world.xz,frameTimeCounter),world,frameTimeCounter)*smoothstep(0.65,0.95,abs(normalWorld.y)));
             color=mix(color,mix(vec3(0.03,0.05,0.10),vec3(0.80,0.90,0.87),day),foam);
 #ifndef ANTI_NO_SUN
             vec3 light=normalize(sunPosition);
@@ -164,7 +180,7 @@ void main(){
     }
 #ifndef ANTI_NO_SUN
     if(isEyeInWater==1 && surfaceDepth<0.999999 && material.a>0.01){
-        color+=vec3(0.22,0.38,0.28)*waterCaustics(world,frameTimeCounter)*WATER_CAUSTICS*day*material.a;
+        color+=causticLight(world,sun,frameTimeCounter,causticVisibility(world)*material.a,rainStrength);
     }
 #endif
     gl_FragData[0]=vec4(color,1.0);

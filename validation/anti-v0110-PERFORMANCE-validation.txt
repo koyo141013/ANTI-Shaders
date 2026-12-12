@@ -1,0 +1,18 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.lwjgl.system.MemoryUtil (file:/C:/Users/mirun/AppData/Roaming/.minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar)
+WARNING: Please consider reporting this to the maintainers of class org.lwjgl.system.MemoryUtil
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[LWJGL] [ThreadLocalUtil] Unsupported JNI version detected, this may result in a crash. Please inform LWJGL developers.
+GPU: NVIDIA GeForce RTX 3060 Ti/PCIe/SSE2 / 4.6.0 NVIDIA 560.94
+Compile + link: 66 program pairs passed (132 stages, all 3 dimensions)
+Shadow render test: lit 2.5153 > occluded 1.6690 PASS
+Foliage backlight PASS: leaf=2.7299736, opaque=2.5167747
+Handheld light render PASS: held=2.5908542, unheld=1.6690307
+Water mask / sky reflection framebuffer test PASS, RGB delta=0.8158541
+SSR geometry framebuffer test PASS: red scene reflected instead of sky; RGB=[0.7497521, 0.23800077, 0.22943683, 1.0]
+Wet surface mask render test PASS: eligible changes; covered stays dry
+Procedural sky render test PASS: day/night contrast and full/new moon phases
+Water detail render test PASS: shoreline foam excludes deep water; caustics animate
+Volumetric cloud movement render test PASS: frame delta=141.84859408950433
+Nether atmosphere bypass render test PASS
+LIMIT: synthetic OpenGL tests only; Iris patcher and in-game visuals not tested.

@@ -24,7 +24,7 @@ void integrateWater(vec3 ray,float distanceToSurface,vec3 sun,float skyLight,flo
 #endif
         // Project an animated surface light pattern along the sun direction.
         vec3 beam=vec3(world.xz-sun.xz*world.y/max(abs(sun.y),0.12),0.0).xzy;
-        float bands=0.20+0.80*waterCaustics(beam,time);
+        float bands=0.20+0.80*waterCausticsFast(beam*CAUSTIC_SCALE,time);
         vec3 sunLight=vec3(1.15,1.02,0.75)*visible*day*skyLight*phase*bands*UNDERWATER_GODRAYS;
         scatter+=atten*waterExtinction()*sunLight*stepLength*2.0;
         if(UNDERWATER_PARTICLES>0.0){
