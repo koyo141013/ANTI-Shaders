@@ -19,6 +19,7 @@ uniform vec3 cameraPosition;
 uniform float frameTimeCounter;
 uniform float rainStrength;
 uniform float wetness;
+uniform float temperature;
 uniform int biome_precipitation;
 uniform ivec2 eyeBrightnessSmooth;
 #include "/lib/atmosphere.glsl"
@@ -38,6 +39,7 @@ const float wetnessHalflife = 80.0;
 const float drynessHalflife = 180.0;
 /* DRAWBUFFERS:0 */
 vec3 viewAt(vec2 uv,float d){vec4 p=gbufferProjectionInverse*vec4(uv*2.0-1.0,d*2.0-1.0,1.0);return p.xyz/p.w;}
+vec3 worldDirectionToView(vec3 direction){return vec3(dot(gbufferModelViewInverse[0].xyz,direction),dot(gbufferModelViewInverse[1].xyz,direction),dot(gbufferModelViewInverse[2].xyz,direction));}
 float causticVisibility(vec3 world){
     vec4 clip=shadowProjection*shadowModelView*vec4(world-cameraPosition+vec3(0.0,0.035,0.0),1.0);
     vec3 uv=clip.xyz/clip.w*0.5+0.5;
@@ -124,9 +126,12 @@ void main(){
         float wet=clamp(wetness*material.a,0.0,1.0);
         color*=1.0-wet*0.22;
         float fresnel=0.04+0.96*pow(1.0-max(dot(normalize(-p),n),0.0),5.0);
-        float puddle=puddleCoverage(world,wet,biome_precipitation);
-        vec2 rings=rainRipple(world,frameTimeCounter)*rainStrength*puddle;
-        n=normalize(n+mat3(vec3(gbufferModelViewInverse[0][0],gbufferModelViewInverse[1][0],gbufferModelViewInverse[2][0]),vec3(gbufferModelViewInverse[0][1],gbufferModelViewInverse[1][1],gbufferModelViewInverse[2][1]),vec3(gbufferModelViewInverse[0][2],gbufferModelViewInverse[1][2],gbufferModelViewInverse[2][2]))*vec3(rings.x,0.0,rings.y));
+        int rainType=temperature<0.15?0:biome_precipitation;
+        float puddle=puddleCoverage(world,wet,rainType);
+        vec2 rings=vec2(0.0);
+        float liquid=liquidRainMask(rainStrength,biome_precipitation,temperature,material.a);
+        if(liquid*puddle>0.001)rings=rainRipple(world,frameTimeCounter)*liquid*puddle;
+        n=normalize(n+worldDirectionToView(vec3(rings.x,0.0,rings.y)));
         float amount=wet*WET_REFLECTION*(0.10+fresnel*0.65)*(0.45+patches*0.55);
         amount=max(amount,puddle*(0.20+fresnel*0.70));
         color=mix(color,traceReflection(p,n,WET_REFLECTION_STEPS),amount);
@@ -137,6 +142,14 @@ void main(){
         if(dot(n,-p)<0.0)n=-n;
         vec3 incident=normalize(p);
         float skyExposure=clamp(data.a-1.0,0.0,1.0);
+        float liquid=liquidRainMask(rainStrength,biome_precipitation,temperature,skyExposure);
+#ifndef ANTI_NO_SUN
+        if(isEyeInWater==0 && liquid>0.001){
+            vec3 normalWorld=normalize(mat3(gbufferModelViewInverse)*n);
+            vec2 rings=rainRipple(world,frameTimeCounter)*liquid*smoothstep(0.70,0.95,normalWorld.y);
+            n=normalize(n+worldDirectionToView(vec3(rings.x,0.0,rings.y)));
+        }
+#endif
         float eta=isEyeInWater==1?1.333333:0.750000;
         float fresnel=dielectricFresnel(max(dot(-incident,n),0.0),eta);
         vec3 transmittedRay=refract(incident,n,eta);
@@ -179,6 +192,20 @@ void main(){
         }
     }
 #ifndef ANTI_NO_SUN
+    if(isEyeInWater==0 && surfaceDepth<0.999999 && RAIN_SPLASH_STRENGTH>0.0){
+        float skyExposure=material.a;
+        float upward=1.0;
+        if(data.a>0.5){
+            skyExposure=clamp(data.a-1.0,0.0,1.0);
+            upward=smoothstep(0.70,0.95,(mat3(gbufferModelViewInverse)*normalize(data.xyz*2.0-1.0)).y);
+        }else if(abs(surfaceDepth-opaqueDepth)>0.0000001)skyExposure=0.0;
+        float liquid=liquidRainMask(rainStrength,biome_precipitation,temperature,skyExposure)*upward;
+        if(liquid>0.001){
+            vec3 toEye=normalize(-(mat3(gbufferModelViewInverse)*p));
+            float splash=rainSplash(world,toEye,length(p),frameTimeCounter)*liquid;
+            color+=mix(vec3(0.08,0.12,0.19),vec3(0.58,0.68,0.78),day)*splash;
+        }
+    }
     if(isEyeInWater==1 && surfaceDepth<0.999999 && material.a>0.01){
         color+=causticLight(world,sun,frameTimeCounter,causticVisibility(world)*material.a,rainStrength);
     }

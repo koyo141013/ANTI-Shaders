@@ -91,3 +91,7 @@ option.CAUSTIC_DISPERSION=물속 빛 가장자리 색 분산
 option.WATER_WHITE_CAPS=파도 꼭대기 거품
 value.CAUSTIC_QUALITY.0=가벼운 물결
 value.CAUSTIC_QUALITY.1=그물형 빛무늬
+
+option.RAIN_RING_STRENGTH=빗방울 원형 파문
+option.RAIN_SPLASH_STRENGTH=바닥에 튀는 빗방울
+option.RAIN_IMPACT_DENSITY=빗방울 충돌 밀도

@@ -91,3 +91,7 @@ option.CAUSTIC_DISPERSION=Caustic Color Dispersion
 option.WATER_WHITE_CAPS=Wave Crest Foam
 value.CAUSTIC_QUALITY.0=Fast Waves
 value.CAUSTIC_QUALITY.1=Cellular Ridges
+
+option.RAIN_RING_STRENGTH=Rain Impact Rings
+option.RAIN_SPLASH_STRENGTH=Rain Splash Droplets
+option.RAIN_IMPACT_DENSITY=Rain Impact Density

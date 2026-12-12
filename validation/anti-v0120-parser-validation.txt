@@ -1,0 +1,7 @@
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+outputs\ANTI-Shaders\shaders\gbuffers_water.fsh Iris DRAWBUFFERS=01
+outputs\ANTI-Shaders\shaders\world-1\gbuffers_water.fsh Iris DRAWBUFFERS=01
+outputs\ANTI-Shaders\shaders\world1\gbuffers_water.fsh Iris DRAWBUFFERS=01
+Actual Iris preprocessor/directive parser: 66 fragment programs, 0 validation errors
