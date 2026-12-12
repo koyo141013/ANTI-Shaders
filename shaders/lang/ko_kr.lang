@@ -61,3 +61,5 @@ option.CLOUD_SHADOWS=지나가는 구름 그림자
 option.HAND_LIGHT=손에 든 광원 밝기
 option.AO_SAMPLES=모서리 음영 품질
 option.IMAGE_SHARPNESS=화면 선명도
+
+option.NATURAL_BRIGHTNESS=자연스러운 밝기

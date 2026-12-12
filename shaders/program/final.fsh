@@ -1,4 +1,5 @@
 #include "/lib/settings.glsl"
+#include "/lib/natural-light.glsl"
 uniform sampler2D colortex0;
 uniform float viewWidth;
 uniform float viewHeight;
@@ -25,6 +26,7 @@ void main(){
     float luminance=dot(c,vec3(0.2126,0.7152,0.0722));
     c=max(mix(vec3(luminance),c,COLOR_SATURATION),vec3(0.0));
     c*=EXPOSURE;
+    c=naturalBrightness(c);
     // Filmic highlight rolloff in linear light, followed by display encoding.
     c=clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14),0.0,1.0);
     c=pow(c,vec3(1.0/2.2));

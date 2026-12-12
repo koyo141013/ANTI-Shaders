@@ -60,7 +60,7 @@ vec3 illuminate(vec3 albedo,vec3 pos,vec3 normal,vec2 lm) {
     // sunPosition is view-space: compare directions in world space instead.
     vec3 sunWorld=mat3(gbufferModelViewInverse)*normalize(sunPosition);
     daylight=smoothstep(-0.08,0.15,sunWorld.y);
-    vec3 ambient=mix(vec3(0.085,0.12,0.22),vec3(0.36,0.44,0.56),daylight)*sky;
+    vec3 ambient=mix(vec3(0.085,0.12,0.22),vec3(0.40,0.47,0.58),daylight)*sky;
     ambient+=vec3(0.025,0.027,0.035);
     float ndl=max(dot(normal,normalize(shadowLightPosition)),0.0);
     float shadow=mix(1.0,visibility(pos,normal),SHADOW_STRENGTH);

@@ -61,3 +61,5 @@ option.CLOUD_SHADOWS=Moving cloud shadows
 option.HAND_LIGHT=Handheld light
 option.AO_SAMPLES=Ambient occlusion quality
 option.IMAGE_SHARPNESS=Image sharpness
+
+option.NATURAL_BRIGHTNESS=Natural brightness
