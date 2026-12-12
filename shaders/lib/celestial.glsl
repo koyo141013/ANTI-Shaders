@@ -1,3 +1,4 @@
+#include "/lib/night-events.glsl"
 // Procedural night sky; no external star/galaxy textures.
 vec2 starCube(vec3 d,out float face){
     vec3 a=abs(d);
@@ -37,7 +38,7 @@ vec3 celestialSky(vec3 w,vec3 sun,vec3 base,float time,float rain,int phase){
     if(night>0.001 && horizon>0.0){
         vec3 stars=starLayer(w,190.0,0.035*STAR_DENSITY,0.07,time)*1.2;
         stars+=starLayer(w,64.0,0.009*STAR_DENSITY,0.10,time)*1.6;
-        sky+=(stars*STAR_STRENGTH+blueGalaxy(w))*night*horizon*(1.0-rain);
+        sky+=(stars*STAR_STRENGTH+blueGalaxy(w)+auroraCurtains(w,time)+meteorTrail(w,time))*night*horizon*(1.0-rain);
         vec3 moon=-sun;
         float radius=0.012*MOON_SIZE;
         float disc=smoothstep(cos(radius),cos(radius*0.79),dot(w,moon));

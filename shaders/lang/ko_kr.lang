@@ -79,3 +79,8 @@ option.MOON_STYLE=달 모양
 profile.STARLIGHT=푸른 은하수와 초승달
 value.MOON_STYLE.0=게임 달 위상
 value.MOON_STYLE.1=초승달 고정
+
+option.AURORA_STRENGTH=오로라 밝기
+option.METEOR_STRENGTH=별똥별 밝기
+option.METEOR_INTERVAL=별똥별 주기 (초)
+option.LEAF_TRANSLUCENCY=나뭇잎 역광

@@ -56,3 +56,8 @@
 #define MOON_SIZE 1.45 // [1.00 1.45 1.80]
 #define MOON_GLOW 1.20 // [0.00 0.60 1.20 1.80]
 #define MOON_STYLE 0 // [0 1]
+
+#define AURORA_STRENGTH 0.20 // [0.00 0.20 0.35 0.60]
+#define METEOR_STRENGTH 1.00 // [0.00 0.50 1.00 1.50]
+#define METEOR_INTERVAL 48.0 // [24.0 48.0 90.0]
+#define LEAF_TRANSLUCENCY 0.45 // [0.00 0.25 0.45 0.70]

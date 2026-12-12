@@ -39,6 +39,15 @@ void main(){
     vec3 color=base.rgb*texture2D(lightmap,lm).rgb;
 #else
     vec3 color=illuminate(base.rgb,viewPos,n,lm);
+#if defined(TERRAIN_PASS) && !defined(ANTI_NO_SUN)
+    if(abs(terrainId-10001.0)<0.5 && LEAF_TRANSLUCENCY>0.0){
+        vec3 sunWorld=normalize(mat3(gbufferModelViewInverse)*sunPosition);
+        float day=smoothstep(-0.08,0.15,sunWorld.y);
+        float backscatter=pow(max(dot(normalize(viewPos),normalize(sunPosition)),0.0),4.0);
+        float lightVisibility=mix(0.35,1.0,visibility(viewPos,n))*cloudLight;
+        color+=base.rgb*vec3(1.05,0.88,0.40)*backscatter*day*lightVisibility*smoothstep(0.5,0.95,lm.y)*LEAF_TRANSLUCENCY*(1.0-rainStrength*0.7);
+    }
+#endif
     color=mix(color,entityColor.rgb,entityColor.a);
 #endif
 #ifdef WATER_PASS

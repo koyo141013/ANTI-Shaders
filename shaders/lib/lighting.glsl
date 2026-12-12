@@ -65,6 +65,8 @@ vec3 illuminate(vec3 albedo,vec3 pos,vec3 normal,vec2 lm) {
     float ndl=max(dot(normal,normalize(shadowLightPosition)),0.0);
     float shadow=mix(1.0,visibility(pos,normal),SHADOW_STRENGTH);
     vec3 sun=mix(vec3(0.15,0.19,0.30),vec3(0.94,0.79,0.59),daylight);
+    float sunset=exp(-abs(sunWorld.y)*6.0)*daylight;
+    sun=mix(sun,vec3(1.13,0.60,0.27),sunset*0.65);
     vec3 direct=sun*ndl*shadow*cloudLight*smoothstep(0.25,0.9,sky)*(1.0-rainStrength*0.8);
     return albedo*(ambient+direct+torch*vec3(1.15,0.70,0.30)+handLighting(pos,normal));
 #endif

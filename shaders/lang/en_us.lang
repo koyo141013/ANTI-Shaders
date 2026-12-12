@@ -79,3 +79,8 @@ option.MOON_STYLE=Moon phase mode
 profile.STARLIGHT=Blue galaxy & crescent
 value.MOON_STYLE.0=Game moon phase
 value.MOON_STYLE.1=Fixed crescent
+
+option.AURORA_STRENGTH=Aurora strength
+option.METEOR_STRENGTH=Meteor brightness
+option.METEOR_INTERVAL=Meteor interval (seconds)
+option.LEAF_TRANSLUCENCY=Leaf translucency
