@@ -1,3 +1,6 @@
+varying float cloudLight;
+uniform int heldBlockLightValue;
+uniform int heldBlockLightValue2;
 uniform sampler2D shadowtex0;
 uniform mat4 gbufferModelViewInverse;
 uniform mat4 shadowModelView;
@@ -40,11 +43,18 @@ float visibility(vec3 viewPos, vec3 viewNormal) {
     return mix(result/12.0,1.0,edge);
 #endif
 }
+vec3 handLighting(vec3 pos,vec3 normal){
+    float brightness=clamp(max(float(heldBlockLightValue),float(heldBlockLightValue2))/15.0,0.0,1.0);
+    float distanceToEye=length(pos);
+    float falloff=(1.0-smoothstep(1.0,16.0,distanceToEye))/(1.0+distanceToEye*distanceToEye*0.055);
+    float facing=0.35+0.65*max(dot(normal,normalize(-pos+vec3(0.00001))),0.0);
+    return vec3(1.12,0.66,0.29)*brightness*falloff*facing*HAND_LIGHT;
+}
 vec3 illuminate(vec3 albedo,vec3 pos,vec3 normal,vec2 lm) {
     float sky=clamp(lm.y,0.0,1.0);
     float torch=pow(clamp(lm.x,0.0,1.0),3.0);
 #ifdef ANTI_NO_SUN
-    return albedo * (vec3(0.35) + torch*vec3(1.0,0.65,0.32));
+    return albedo * (vec3(0.35) + torch*vec3(1.0,0.65,0.32)+handLighting(pos,normal));
 #else
     float daylight=smoothstep(-0.1,0.15,normalize(sunPosition).y);
     // sunPosition is view-space: compare directions in world space instead.
@@ -55,7 +65,7 @@ vec3 illuminate(vec3 albedo,vec3 pos,vec3 normal,vec2 lm) {
     float ndl=max(dot(normal,normalize(shadowLightPosition)),0.0);
     float shadow=mix(1.0,visibility(pos,normal),SHADOW_STRENGTH);
     vec3 sun=mix(vec3(0.15,0.19,0.30),vec3(0.94,0.79,0.59),daylight);
-    vec3 direct=sun*ndl*shadow*smoothstep(0.25,0.9,sky)*(1.0-rainStrength*0.8);
-    return albedo*(ambient+direct+torch*vec3(1.15,0.70,0.30));
+    vec3 direct=sun*ndl*shadow*cloudLight*smoothstep(0.25,0.9,sky)*(1.0-rainStrength*0.8);
+    return albedo*(ambient+direct+torch*vec3(1.15,0.70,0.30)+handLighting(pos,normal));
 #endif
 }

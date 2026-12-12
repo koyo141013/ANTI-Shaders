@@ -17,8 +17,10 @@ void main(){
     vec3 glow=vec3(0.0);
     for(int i=0;i<8;i++){
         float a=float(i)*0.785398163;vec2 d=vec2(cos(a),sin(a));
-        glow+=bright(uv+d*px*5.0)+bright(uv+d*px*15.0);
+        glow+=bright(uv+d*px*4.0)*0.8+bright(uv+d*px*14.0)*0.8+bright(uv+d*px*32.0)*0.4;
     }
+    vec3 localBlur=(texture2D(colortex0,clamp(uv+vec2(px.x,0.0),px,vec2(1.0)-px)).rgb+texture2D(colortex0,clamp(uv-vec2(px.x,0.0),px,vec2(1.0)-px)).rgb+texture2D(colortex0,clamp(uv+vec2(0.0,px.y),px,vec2(1.0)-px)).rgb+texture2D(colortex0,clamp(uv-vec2(0.0,px.y),px,vec2(1.0)-px)).rgb)*0.25;
+    c=max(c+clamp(c-localBlur,vec3(-0.06),vec3(0.06))*IMAGE_SHARPNESS,vec3(0.0));
     c+=glow*(BLOOM_STRENGTH/16.0);
     float luminance=dot(c,vec3(0.2126,0.7152,0.0722));
     c=max(mix(vec3(luminance),c,COLOR_SATURATION),vec3(0.0));

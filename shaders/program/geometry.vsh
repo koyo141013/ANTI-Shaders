@@ -1,6 +1,11 @@
 #include "/lib/settings.glsl"
 #include "/lib/wind.glsl"
 #include "/lib/ocean.glsl"
+#include "/lib/atmosphere.glsl"
+#include "/lib/cloud-shadow.glsl"
+varying float cloudLight;
+uniform vec3 sunPosition;
+uniform float rainStrength;
 varying vec2 uv;
 varying vec2 lm;
 varying vec4 tint;
@@ -33,6 +38,12 @@ void main(){
         float top=max(step(0.5,normalWorld.y),step(0.50,fract(waterWorld.y+0.01)));
         p.xyz+=mat3(gbufferModelView)*vec3(0.0,oceanWaves(waterWorld.xz,frameTimeCounter).x*top,0.0);
     }
+#endif
+    cloudLight=1.0;
+#if !defined(EMISSIVE_PASS) && !defined(UNLIT_PASS)
+    vec3 cloudWorld=(gbufferModelViewInverse*p).xyz+cameraPosition;
+    vec3 cloudSun=normalize(mat3(gbufferModelViewInverse)*sunPosition);
+    cloudLight=cloudShadowAt(cloudWorld,cloudSun,frameTimeCounter,rainStrength);
 #endif
     gl_Position=gl_ProjectionMatrix*p;
     uv=(gl_TextureMatrix[0]*gl_MultiTexCoord0).xy;

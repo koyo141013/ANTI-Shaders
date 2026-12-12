@@ -15,16 +15,24 @@ void main(){
     float depth=texture2D(depthtex0,texcoord).r;
     vec3 center=viewPosition(texcoord,depth);
     vec2 px=1.0/vec2(max(viewWidth,1.0),max(viewHeight,1.0));
+    vec3 surfaceNormal=cross(dFdx(center),dFdy(center));
+    surfaceNormal/=max(length(surfaceNormal),0.00001);
     if(AO_STRENGTH>0.0 && depth<0.999999 && depth>0.56 && texture2D(colortex1,texcoord).a<0.5){
-        float ao=0.0;float radius=clamp(26.0/max(-center.z,1.0),1.5,10.0);
-        for(int i=0;i<8;i++){
-            float a=float(i)*2.39996323;
-            vec2 uv=clamp(texcoord+vec2(cos(a),sin(a))*px*radius,vec2(0.001),vec2(0.999));
-            vec3 samplePos=viewPosition(uv,texture2D(depthtex0,uv).r);
-            float diff=samplePos.z-center.z;
-            ao+=smoothstep(0.04,0.25,diff)*(1.0-smoothstep(0.3,2.5,length(samplePos-center)));
+        vec3 normal=surfaceNormal;
+        if(dot(normal,-center)<0.0)normal=-normal;
+        float ao=0.0;float radius=clamp(40.0/max(-center.z,1.0),2.0,16.0);
+        for(int i=0;i<AO_SAMPLES;i++){
+            float angle=float(i)*2.39996323;
+            float ring=0.35+0.65*sqrt((float(i)+0.5)/float(AO_SAMPLES));
+            vec2 sampleUV=clamp(texcoord+vec2(cos(angle),sin(angle))*px*radius*ring,vec2(0.001),vec2(0.999));
+            float sampleDepth=texture2D(depthtex0,sampleUV).r;
+            vec3 delta=viewPosition(sampleUV,sampleDepth)-center;
+            float distanceToSample=length(delta);
+            float horizon=max(dot(normal,delta/max(distanceToSample,0.0001))-0.10,0.0);
+            float range=1.0-smoothstep(0.2,2.0,distanceToSample);
+            ao+=horizon*range*(sampleDepth<0.999999?1.0:0.0);
         }
-        color*=1.0-ao/8.0*AO_STRENGTH;
+        color*=1.0-clamp(ao/float(AO_SAMPLES)*2.0,0.0,0.8)*AO_STRENGTH;
     }
     // Depth-aware reconstruction of the half-resolution atmospheric buffer.
     vec4 atmosphere=vec4(0.0);vec3 transmission=vec3(0.0);float weight=0.0;

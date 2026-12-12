@@ -56,3 +56,8 @@ option.SNOW_DRIFT=눈송이 흔들림
 
 option.WATER_WAVE_SPEED=물결 속도
 option.WATER_RIPPLES=잔물결 강도
+
+option.CLOUD_SHADOWS=지나가는 구름 그림자
+option.HAND_LIGHT=손에 든 광원 밝기
+option.AO_SAMPLES=모서리 음영 품질
+option.IMAGE_SHARPNESS=화면 선명도

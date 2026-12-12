@@ -56,3 +56,8 @@ option.SNOW_DRIFT=Snow drift
 
 option.WATER_WAVE_SPEED=Wave speed
 option.WATER_RIPPLES=Fine ripples
+
+option.CLOUD_SHADOWS=Moving cloud shadows
+option.HAND_LIGHT=Handheld light
+option.AO_SAMPLES=Ambient occlusion quality
+option.IMAGE_SHARPNESS=Image sharpness

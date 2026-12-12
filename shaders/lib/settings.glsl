@@ -39,3 +39,8 @@
 
 #define WATER_WAVE_SPEED 0.85 // [0.00 0.50 0.85 1.20 1.60]
 #define WATER_RIPPLES 1.00 // [0.00 0.35 0.65 1.00]
+
+#define CLOUD_SHADOWS 0.35 // [0.00 0.20 0.35 0.55]
+#define HAND_LIGHT 0.85 // [0.00 0.50 0.85 1.20]
+#define AO_SAMPLES 12 // [8 12 16]
+#define IMAGE_SHARPNESS 0.12 // [0.00 0.08 0.12 0.20]
